@@ -44,26 +44,27 @@ def pack_maker(biscuit, biscuit_pack):
 
     return(biscuit, biscuit_pack)
 
-biscuit_pack = 0
-biscuit = 0
-dough = 0
-flour = 100
-sugar = 64
-temp = 180
+state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180}
 
-while flour >= 5 and sugar >= 8:
-    flour, sugar, dough = mixer_dough(flour, sugar, dough)
+def step():
+    if state["biscuit_pack"] >= 3:
+        return state
+    state["flour"], state["sugar"], state["dough"] = mixer_dough(state["flour"], state["sugar"], state["dough"])
 
-    dough, biscuit = baker_biscuit(dough, biscuit)
+    state["dough"], state["biscuit"] = baker_biscuit(state["dough"], state["biscuit"])
 
-    biscuit, biscuit_pack = pack_maker(biscuit, biscuit_pack)
+    state["biscuit"], state["biscuit_pack"] = pack_maker(state["biscuit"], state["biscuit_pack"])
 
-    print(f"Oven: {temp:.1f} °C | Flour:  {flour} kg | Sugar: {sugar} kg | Dough: {dough} und | Biscuit : {biscuit} und | Packs : {biscuit_pack} pack")
+    state["flour"], state["sugar"] = stock_check(state["flour"], state["sugar"])
 
-    flour, sugar = stock_check(flour, sugar)
-        
-    temp = run_oven(temp)
+    state["temp"] = run_oven(state["temp"])
 
-    time.sleep(1)
+    return state
+
+if __name__ == "__main__":
+    while state["biscuit_pack"] < 3:
+        print(f"Oven: {state['temp']:.1f} °C | Flour: {state['flour']} kg | Sugar: {state['sugar']} kg | Dough: {state['dough']} und | Biscuit: {state['biscuit']} und | Packs: {state['biscuit_pack']} pack")
+        time.sleep(1)
+
 
 
