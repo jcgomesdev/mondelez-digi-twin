@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<h1>Linha de biscoitos</h1>
+<pre id="dados"></pre>
+<script>
+    setInterval(async () => {
+        const resposta = await fetch("/status");
+        const estado = await resposta.json();
+        document.getElementById("dados").textContent = JSON.stringify(estado, null, 2);
+        },1000);
+</script>
