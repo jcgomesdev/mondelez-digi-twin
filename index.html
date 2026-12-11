@@ -1,11 +1,45 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<h1>Linha de biscoitos</h1>
-<pre id="dados"></pre>
-<script>
-    setInterval(async () => {
-        const resposta = await fetch("/status");
-        const estado = await resposta.json();
-        document.getElementById("dados").textContent = JSON.stringify(estado, null, 2);
-        },1000);
+<style>body { margin: 0; }</style>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+  import * as THREE from "three";
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(0, 2, 6);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  const mixer = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: "orange" })
+  );
+
+  const oven = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: "blue"})
+  );
+
+  const packm = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: "green"})
+  )
+  
+  mixer.position.set(-5, 0, 0)
+  oven.position.set(0, 0, 0)
+  packm.position.set(5, 0, 0)
+
+  scene.add(mixer);
+  scene.add(oven);
+  scene.add(packm);
+
+  renderer.setAnimationLoop(() => renderer.render(scene, camera));
 </script>
