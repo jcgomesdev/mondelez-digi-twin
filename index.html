@@ -14,6 +14,26 @@
   camera.position.set(0, 2, 6);
   camera.lookAt(0, 0, 0);
 
+  
+
+  const raycaster = new THREE.Raycaster();
+
+  document.addEventListener("mousedown", onMouseDown)
+
+  function onMouseDown(event) {
+    
+    const coords = new THREE.Vector2(
+      (event.clientX / renderer.domElement.clientWidth) * 2 - 1,
+      -((event.clientY / renderer.domElement.clientHeight) * 2 - 1),
+    );
+
+    raycaster.setFromCamera(coords, camera);
+    const intersections = raycaster.intersectObjects(machines);
+    if (intersections.length > 0) {
+      console.log(intersections[0].object.name);
+    }
+  }
+
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
   document.body.appendChild(renderer.domElement);
@@ -32,14 +52,34 @@
     new THREE.BoxGeometry(1, 1, 1),
     new THREE.MeshBasicMaterial({ color: "green"})
   )
-  
+
+  const machines = [oven, mixer, packm]
+
   mixer.position.set(-5, 0, 0)
   oven.position.set(0, 0, 0)
   packm.position.set(5, 0, 0)
+  
+  mixer.name = "mixer"
+  oven.name = "oven"
+  packm.name = "package maker"
 
   scene.add(mixer);
   scene.add(oven);
   scene.add(packm);
+
+   setInterval(async () => {
+        const resposta = await fetch("/status");
+        const estado = await resposta.json();
+
+        if (estado.temp >= 185) {
+            oven.material.color.set("red")
+            oven.scale.set(2, 2, 2)
+        }
+        else {
+            oven.material.color.set("blue")
+            oven.scale.set(1, 1, 1)
+        }
+        },1000);
 
   renderer.setAnimationLoop(() => renderer.render(scene, camera));
 </script>
