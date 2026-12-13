@@ -15,6 +15,7 @@
   let ultimoEstado = {}
   let selecionada = null
   let distancia = 6
+  let ovenstat = false
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
@@ -34,8 +35,9 @@
         `Batedeira:\nAçúcar: ${ultimoEstado.sugar}\nFarinha: ${ultimoEstado.flour}`;
 
       } else if (selecionada === "oven") {
+        let status = ovenstat ? "!!Superaquecimento!!" : "Normal";
         document.getElementById("painel").textContent = 
-        `Forno: \nTemperatura: ${ultimoEstado.temp.toFixed(1)}`;
+        `Forno: \nTemperatura: ${ultimoEstado.temp.toFixed(1)}\nStatus: ${status}`;
 
       } else if (selecionada === "package maker") {
         document.getElementById("painel").textContent = 
@@ -113,16 +115,19 @@
         const resposta = await fetch("/status");
         const estado = await resposta.json();
         ultimoEstado = estado
-        atualizarPainel()
+
 
         if (estado.temp >= 190) {
             oven.material.color.set("red")
             oven.scale.set(2, 2, 2)
+            ovenstat = true
         }
         else {
             oven.material.color.set("blue")
             oven.scale.set(1, 1, 1)
+            ovenstat = false
         }
+        atualizarPainel()
         },1000);
 
   renderer.setAnimationLoop(() => renderer.render(scene, camera));
