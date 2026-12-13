@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <style>body { margin: 0; }</style>
-
-<div id="painel" style="position:absolute; top:10px; left:10px; color:white;"></div>
+<button id="btnDefeito" style="position:absolute; top:10px; right:10px;">Ativar defeito</button>
+<button id="btnReparo" style="position:absolute; top: 50px; right:10px;">Ativar reparo</button>
+<div id="painel" style="position:absolute; top:10px; left:10px; color:white; white-space: pre-line; font-family: monospace; font-size: x-large;"></div>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -17,12 +18,10 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(0, 2, 6);
+  camera.position.set(15, 15, 15);
   camera.lookAt(0, 0, 0);
 
   const raycaster = new THREE.Raycaster();
-
-  document.addEventListener("mousedown", onMouseDown)
 
   function cameraZoom() {
 
@@ -56,11 +55,13 @@
 
     if (intersections.length > 0) {
       selecionada = intersections[0].object.name
-      camera.position.set(intersections[0].object.position.x, camera.position.y, camera.position.z = 4)
+      camera.position.set(intersections[0].object.position.x, camera.position.y = 4, camera.position.z = 4)
+      camera.lookAt(intersections[0].object.position)
       atualizarPainel()
     }
     else {
-      camera.position.set(0, 2, 6)
+      camera.position.set(15, 15, 15)
+      camera.lookAt(0, 0, 0)
       selecionada = null
       document.getElementById("painel").textContent = ""
     }
@@ -69,6 +70,7 @@
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
   document.body.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener("mousedown", onMouseDown);
 
   const mixer = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
@@ -90,6 +92,11 @@
   mixer.position.set(-5, 0, 0)
   oven.position.set(0, 0, 0)
   packm.position.set(5, 0, 0)
+
+  const grid = new THREE.GridHelper(20, 20);
+  grid.position.y = -0.5;
+  scene.add(grid);
+  scene.add(new THREE.AxesHelper(5));
   
   mixer.name = "mixer"
   oven.name = "oven"
@@ -98,6 +105,9 @@
   scene.add(mixer);
   scene.add(oven);
   scene.add(packm);
+
+  document.getElementById("btnDefeito").addEventListener("click", () => fetch ("/defeito"));
+  document.getElementById("btnReparo").addEventListener("click", () => fetch ("/reparo"));
 
    setInterval(async () => {
         const resposta = await fetch("/status");

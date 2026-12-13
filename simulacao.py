@@ -1,15 +1,18 @@
 import random, time
 
-def run_oven(temp):
+def run_oven(temp, fault):
     temp += random.uniform(-2, 3)
-    if temp >= 190:
+    if fault == True:
+        temp += 10
+    elif temp >= 190:
         print("High temperature! cooling down...!")
         temp -= 5
     elif temp <= 170:
         print("Low temperature! heating up...!")
         temp += 5
 
-    return(temp)
+    
+    return(temp, fault)
 def mixer_dough(flour, sugar, dough):
     if flour >= 5 and sugar >= 8:
         flour -= 5
@@ -44,7 +47,7 @@ def pack_maker(biscuit, biscuit_pack):
 
     return(biscuit, biscuit_pack)
 
-state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180}
+state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180, "fault" : False}
 
 def step():
     if state["biscuit_pack"] >= 100:
@@ -57,7 +60,7 @@ def step():
 
     state["flour"], state["sugar"] = stock_check(state["flour"], state["sugar"])
 
-    state["temp"] = run_oven(state["temp"])
+    state["temp"], state["fault"] = run_oven(state["temp"], state["fault"])
 
     return state
 
