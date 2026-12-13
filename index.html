@@ -2,6 +2,8 @@
 <meta charset="utf-8">
 <style>body { margin: 0; }</style>
 
+<div id="painel" style="position:absolute; top:10px; left:10px; color:white;"></div>
+
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
 </script>
@@ -9,16 +11,38 @@
 <script type="module">
   import * as THREE from "three";
 
+  let ultimoEstado = {}
+  let selecionada = null
+  let distancia = 6
+
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
   camera.position.set(0, 2, 6);
   camera.lookAt(0, 0, 0);
 
-  
-
   const raycaster = new THREE.Raycaster();
 
   document.addEventListener("mousedown", onMouseDown)
+
+  function cameraZoom() {
+
+  }
+
+  function atualizarPainel() {
+    if (ultimoEstado.temp === undefined) return;
+    if (selecionada ===  "mixer") {
+        document.getElementById("painel").textContent = 
+        `Batedeira:\nAçúcar: ${ultimoEstado.sugar}\nFarinha: ${ultimoEstado.flour}`;
+
+      } else if (selecionada === "oven") {
+        document.getElementById("painel").textContent = 
+        `Forno: \nTemperatura: ${ultimoEstado.temp.toFixed(1)}`;
+
+      } else if (selecionada === "package maker") {
+        document.getElementById("painel").textContent = 
+        `Embaladeira: \nBiscoitos: ${ultimoEstado.biscuit}\nPacotes produzidos: ${ultimoEstado.biscuit_pack}`;
+  }
+}
 
   function onMouseDown(event) {
     
@@ -29,8 +53,16 @@
 
     raycaster.setFromCamera(coords, camera);
     const intersections = raycaster.intersectObjects(machines);
+
     if (intersections.length > 0) {
-      console.log(intersections[0].object.name);
+      selecionada = intersections[0].object.name
+      camera.position.set(intersections[0].object.position.x, camera.position.y, camera.position.z = 4)
+      atualizarPainel()
+    }
+    else {
+      camera.position.set(0, 2, 6)
+      selecionada = null
+      document.getElementById("painel").textContent = ""
     }
   }
 
@@ -70,8 +102,10 @@
    setInterval(async () => {
         const resposta = await fetch("/status");
         const estado = await resposta.json();
+        ultimoEstado = estado
+        atualizarPainel()
 
-        if (estado.temp >= 185) {
+        if (estado.temp >= 190) {
             oven.material.color.set("red")
             oven.scale.set(2, 2, 2)
         }

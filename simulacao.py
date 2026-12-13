@@ -47,7 +47,7 @@ def pack_maker(biscuit, biscuit_pack):
 state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180}
 
 def step():
-    if state["biscuit_pack"] >= 3:
+    if state["biscuit_pack"] >= 100:
         return state
     state["flour"], state["sugar"], state["dough"] = mixer_dough(state["flour"], state["sugar"], state["dough"])
 
