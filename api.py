@@ -2,8 +2,11 @@ from fastapi import FastAPI
 from simulacao import step
 from simulacao import state
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+
+app.mount("/models", StaticFiles(directory="models"), name="models")
 
 @app.get("/status")
 def status():

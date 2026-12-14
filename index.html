@@ -6,11 +6,13 @@
 <div id="painel" style="position:absolute; top:10px; left:10px; color:white; white-space: pre-line; font-family: monospace; font-size: x-large;"></div>
 
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+
 </script>
 
 <script type="module">
   import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
   let ultimoEstado = {}
   let selecionada = null
@@ -19,8 +21,13 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(15, 15, 15);
+  camera.position.set(0, 2, 8);
   camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight("white", 1.5));
+  const sol = new THREE.DirectionalLight("white", 2);
+  sol.position.set(5, 10, 7);
+  scene.add(sol);
 
   const raycaster = new THREE.Raycaster();
 
@@ -81,7 +88,7 @@
 
   const oven = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshBasicMaterial({ color: "blue"})
+    new THREE.MeshBasicMaterial({ color: "blue"}),
   );
 
   const packm = new THREE.Mesh(
@@ -92,8 +99,11 @@
   const machines = [oven, mixer, packm]
 
   mixer.position.set(-5, 0, 0)
+  mixer.material.visible = false
   oven.position.set(0, 0, 0)
+  oven.material.visible = false
   packm.position.set(5, 0, 0)
+  packm.material.visible = false
 
   const grid = new THREE.GridHelper(20, 20);
   grid.position.y = -0.5;
@@ -108,6 +118,25 @@
   scene.add(oven);
   scene.add(packm);
 
+  new GLTFLoader().load("/models/mixer3d.glb", (gltf) => {
+    mixer.add(gltf.scene);
+    gltf.scene.rotation.x = Math.PI + Math.PI / 2;
+    mixer.material.transparent = true;
+    mixer.material.opacity = 0;
+  });
+  new GLTFLoader().load("/models/oven3d.glb", (gltf) => {
+    oven.add(gltf.scene);
+    gltf.scene.rotation.x = Math.PI + Math.PI / 2;
+    oven.material.transparent = true;
+    oven.material.opacity = 0;
+  });
+  new GLTFLoader().load("/models/packm3d.glb", (gltf) => {
+    packm.add(gltf.scene);
+    gltf.scene.rotation.x = Math.PI + Math.PI / 2;
+    packm.material.transparent = true;
+    packm.material.opacity = 0;
+  });
+
   document.getElementById("btnDefeito").addEventListener("click", () => fetch ("/defeito"));
   document.getElementById("btnReparo").addEventListener("click", () => fetch ("/reparo"));
 
@@ -115,7 +144,6 @@
         const resposta = await fetch("/status");
         const estado = await resposta.json();
         ultimoEstado = estado
-
 
         if (estado.temp >= 190) {
             oven.material.color.set("red")
