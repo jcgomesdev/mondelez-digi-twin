@@ -13,6 +13,8 @@
 <script type="module">
   import * as THREE from "three";
   import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+  
 
   let ultimoEstado = {}
   let selecionada = null
@@ -23,6 +25,7 @@
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
   camera.position.set(0, 2, 8);
   camera.lookAt(0, 0, 0);
+
 
   scene.add(new THREE.AmbientLight("white", 1.5));
   const sol = new THREE.DirectionalLight("white", 2);
@@ -69,17 +72,46 @@
       atualizarPainel()
     }
     else {
-      camera.position.set(15, 15, 15)
       camera.lookAt(0, 0, 0)
       selecionada = null
       document.getElementById("painel").textContent = ""
     }
   }
 
+  document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    camera.position.set(15, 15, 15);
+    camera.lookAt(0, 0, 0);
+    selecionada = null;
+    document.getElementById("painel").textContent = "";
+  }
+});
+
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
   document.body.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener("mousedown", onMouseDown);
+  renderer.domElement.addEventListener("click", onMouseDown);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+
+  controls.enablePan = false;
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.2
+  controls.target = new THREE.Vector3(0, 0, 0);
+  controls.rotateSpeed = 0.5
+
+  controls.minAzimuthAngle = Math.PI * 2;
+  controls.maxAzimuthAngle = Math.PI / 2;
+  controls.minPolarAngle = Math.PI / 4;
+  controls.maxPolarAngle = Math.PI / 2;
+
+  controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE
+  controls.mouseButtons.LEFT = false
+
+  function animate() {
+    controls.update();
+    renderer.render(scene, camera);
+  }
 
   const mixer = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
@@ -106,7 +138,7 @@
   packm.material.visible = false
 
   const grid = new THREE.GridHelper(20, 20);
-  grid.position.y = -0.5;
+  
   scene.add(grid);
   scene.add(new THREE.AxesHelper(5));
   
@@ -158,5 +190,5 @@
         atualizarPainel()
         },1000);
 
-  renderer.setAnimationLoop(() => renderer.render(scene, camera));
+  renderer.setAnimationLoop((animate) => renderer.render(scene, camera));
 </script>
