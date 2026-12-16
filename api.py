@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 app = FastAPI()
 
 app.mount("/models", StaticFiles(directory="models"), name="models")
+app.mount("/textures", StaticFiles(directory="textures"), name="textures")
 
 @app.get("/status")
 def status():

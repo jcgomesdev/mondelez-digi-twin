@@ -10,11 +10,12 @@
 
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+
 <script type="module">
   import * as THREE from "three";
   import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-  
 
   let ultimoEstado = {}
   let selecionada = null
@@ -22,8 +23,9 @@
   let ovenstat = false
 
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0756AA);
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(0, 2, 8);
+  camera.position.set(15, 15, 15);
   camera.lookAt(0, 0, 0);
 
 
@@ -63,25 +65,28 @@
     );
 
     raycaster.setFromCamera(coords, camera);
-    const intersections = raycaster.intersectObjects(machines);
+    const intersections = raycaster.intersectObjects(machines, true);
 
     if (intersections.length > 0) {
-      selecionada = intersections[0].object.name
-      camera.position.set(intersections[0].object.position.x, camera.position.y = 4, camera.position.z = 4)
-      camera.lookAt(intersections[0].object.position)
+      let alvo = intersections[0].object
+      while (!machines.includes(alvo)) alvo = alvo.parent;
+      selecionada = alvo.name
+      controls.enabled = false
+      gsap.to(camera.position,
+      {x : alvo.position.x, y : 4, z : 4, duration : 1.5, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
+      gsap.to(controls.target,
+      {x : alvo.position.x, y : alvo.position.y, z : alvo.position.z, duration : 1.5, ease : "power3.inOut"})
       atualizarPainel()
-    }
-    else {
-      camera.lookAt(0, 0, 0)
-      selecionada = null
-      document.getElementById("painel").textContent = ""
     }
   }
 
   document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    camera.position.set(15, 15, 15);
-    camera.lookAt(0, 0, 0);
+    controls.enabled = false
+    gsap.to(camera.position,
+    {x : 15, y : 15, z : 15, duration : 1, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
+    gsap.to(controls.target,
+    {x : 0, y : 0, z : 0, duration : 1, ease : "power3.inOut"})
     selecionada = null;
     document.getElementById("painel").textContent = "";
   }
@@ -113,6 +118,18 @@
     renderer.render(scene, camera);
   }
 
+  const textureLoader = new THREE.TextureLoader()
+  const floorTexture = textureLoader.load("/textures/textfloor.png")
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.MeshStandardMaterial({
+    roughness: 1,
+    metalness: 0,
+    map: floorTexture,
+    })
+  )
+
   const mixer = new THREE.Mesh(
     new THREE.BoxGeometry(1, 1, 1),
     new THREE.MeshBasicMaterial({ color: "orange" })
@@ -128,6 +145,8 @@
     new THREE.MeshBasicMaterial({ color: "green"})
   )
 
+  floor.position.set = (0, 0, 0)
+  floor.rotation.x = - Math.PI / 2
   const machines = [oven, mixer, packm]
 
   mixer.position.set(-5, 0, 0)
@@ -139,13 +158,18 @@
 
   const grid = new THREE.GridHelper(20, 20);
   
-  scene.add(grid);
+  
   scene.add(new THREE.AxesHelper(5));
   
   mixer.name = "mixer"
   oven.name = "oven"
   packm.name = "package maker"
 
+  mixer.raycast = () => {};
+  oven.raycast = () => {};
+  packm.raycast = () => {};
+
+  scene.add(floor);
   scene.add(mixer);
   scene.add(oven);
   scene.add(packm);
@@ -190,5 +214,5 @@
         atualizarPainel()
         },1000);
 
-  renderer.setAnimationLoop((animate) => renderer.render(scene, camera));
+  renderer.setAnimationLoop(animate);
 </script>
