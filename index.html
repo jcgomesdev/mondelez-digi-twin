@@ -108,7 +108,7 @@
   controls.minAzimuthAngle = Math.PI * 2;
   controls.maxAzimuthAngle = Math.PI / 2;
   controls.minPolarAngle = Math.PI / 4;
-  controls.maxPolarAngle = Math.PI / 2;
+  controls.maxPolarAngle = Math.PI / 2.1;
 
   controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE
   controls.mouseButtons.LEFT = false
@@ -147,19 +147,20 @@
 
   floor.position.set = (0, 0, 0)
   floor.rotation.x = - Math.PI / 2
+  floor.visible = true
+
   const machines = [oven, mixer, packm]
 
-  mixer.position.set(-5, 0, 0)
+  mixer.position.set(-5, 0, -8)
   mixer.material.visible = false
-  oven.position.set(0, 0, 0)
+  oven.position.set(0, 0, -8)
   oven.material.visible = false
-  packm.position.set(5, 0, 0)
+  packm.position.set(5, 0, -8)
   packm.material.visible = false
 
-  const grid = new THREE.GridHelper(20, 20);
+  const grid = new THREE.GridHelper(25, 25);
   
-  
-  scene.add(new THREE.AxesHelper(5));
+  //scene.add(new THREE.AxesHelper(5));
   
   mixer.name = "mixer"
   oven.name = "oven"
@@ -169,10 +170,21 @@
   oven.raycast = () => {};
   packm.raycast = () => {};
 
+  const redglow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.TextureLoader().load("/textures/glow.png"),
+    transparent: true,
+    depthWrite: false
+  }));
+  redglow.scale.set(8, 8, 8);
+  redglow.position.set(oven.position.x, 1, oven.position.z);
+  redglow.raycast = () => {};
+
   scene.add(floor);
   scene.add(mixer);
   scene.add(oven);
   scene.add(packm);
+  scene.add(redglow);
+  const redGlowAnim = gsap.to(redglow.material, { opacity: 0.5, duration: 0.8, yoyo: true, repeat: -1, paused : true });
 
   new GLTFLoader().load("/models/mixer3d.glb", (gltf) => {
     mixer.add(gltf.scene);
@@ -202,11 +214,14 @@
         ultimoEstado = estado
 
         if (estado.temp >= 190) {
+          redglow.visible = true
+          redGlowAnim.play();
             oven.material.color.set("red")
-            oven.scale.set(2, 2, 2)
             ovenstat = true
         }
         else {
+          redglow.visible = false;
+          redGlowAnim.pause(0);
             oven.material.color.set("blue")
             oven.scale.set(1, 1, 1)
             ovenstat = false
