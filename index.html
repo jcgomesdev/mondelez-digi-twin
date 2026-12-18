@@ -1,9 +1,42 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<style>body { margin: 0; }</style>
-<button id="btnDefeito" style="position:absolute; top:10px; right:10px;">Ativar defeito</button>
-<button id="btnReparo" style="position:absolute; top: 50px; right:10px;">Ativar reparo</button>
-<div id="painel" style="position:absolute; top:10px; left:10px; color:white; white-space: pre-line; font-family: monospace; font-size: x-large;"></div>
+<style>body { margin: 0; }
+  .btn {
+  position: absolute;
+  width: 200px;
+  height: 40px;
+  right: 10px;
+  padding: 10px 16px;
+  background: #0b2a4a;
+  color: white;
+  border: 1px solid #4aa3ff;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 16px;
+  cursor: pointer;
+}
+  .painel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+    white-space: pre-line;
+    font-family: monospace;
+    font-size: x-large;
+    padding: 10px 16px;
+    background: #0793d3;
+    border: 2px solid;
+    border-radius: 10px;
+    border-color: #ffffff;
+  }
+.btn:hover { background: #4aa3ff; color: #0b2a4a; }
+.btn-voltar { background: red; color: white; bottom: 25px; left: 50%; transform: translateX(-50%); border-color: #4aa3ff;}
+.btn-voltar:hover {background: rgb(185, 0, 0); color: white}
+</style>
+<button id="btnDefeito" class="btn" style="color: red; top:10px; right:10px;">Ativar defeito</button>
+<button id="btnReparo" class="btn" style="color: greenyellow; top: 50px; right:10px;">Ativar reparo</button>
+<button id="btnVoltar" class="btn btn-voltar">Voltar</button>
+<div id="painel" class="painel"></div>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
@@ -21,6 +54,7 @@
   let selecionada = null
   let distancia = 6
   let ovenstat = false
+  let transcam = 1.3
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0756AA);
@@ -28,17 +62,15 @@
   camera.position.set(15, 15, 15);
   camera.lookAt(0, 0, 0);
 
-
   scene.add(new THREE.AmbientLight("white", 1.5));
   const sol = new THREE.DirectionalLight("white", 2);
   sol.position.set(5, 10, 7);
   scene.add(sol);
 
+  document.getElementById("painel").style.display = "none";
+  document.getElementById("btnVoltar").style.display = "none";
+
   const raycaster = new THREE.Raycaster();
-
-  function cameraZoom() {
-
-  }
 
   function atualizarPainel() {
     if (ultimoEstado.temp === undefined) return;
@@ -70,12 +102,14 @@
     if (intersections.length > 0) {
       let alvo = intersections[0].object
       while (!machines.includes(alvo)) alvo = alvo.parent;
+      document.getElementById("painel").style.display = "block";
+      document.getElementById("btnVoltar").style.display = "block";
       selecionada = alvo.name
       controls.enabled = false
       gsap.to(camera.position,
-      {x : alvo.position.x, y : 4, z : 4, duration : 1.5, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
+      {x : alvo.position.x, y : 4, z : -3.5, duration : transcam, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
       gsap.to(controls.target,
-      {x : alvo.position.x, y : alvo.position.y, z : alvo.position.z, duration : 1.5, ease : "power3.inOut"})
+      {x : alvo.position.x, y : alvo.position.y + 1, z : alvo.position.z, duration : transcam, ease : "power3.inOut"})
       atualizarPainel()
     }
   }
@@ -84,11 +118,13 @@
   if (e.key === "Escape") {
     controls.enabled = false
     gsap.to(camera.position,
-    {x : 15, y : 15, z : 15, duration : 1, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
+    {x : 15, y : 15, z : 15, duration : transcam, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
     gsap.to(controls.target,
-    {x : 0, y : 0, z : 0, duration : 1, ease : "power3.inOut"})
+    {x : 0, y : 0, z : 0, duration : transcam, ease : "power3.inOut"})
     selecionada = null;
     document.getElementById("painel").textContent = "";
+    document.getElementById("painel").style.display = "none";
+    document.getElementById("btnVoltar").style.display = "none";
   }
 });
 
@@ -207,6 +243,17 @@
 
   document.getElementById("btnDefeito").addEventListener("click", () => fetch ("/defeito"));
   document.getElementById("btnReparo").addEventListener("click", () => fetch ("/reparo"));
+  document.getElementById("btnVoltar").addEventListener("click", () => {
+    controls.enabled = false
+    gsap.to(camera.position,
+    {x : 15, y : 15, z : 15, duration : transcam, ease: "power3.inOut", onComplete: () => { controls.enabled = true; }})
+    gsap.to(controls.target,
+    {x : 0, y : 0, z : 0, duration : transcam, ease : "power3.inOut"})
+    selecionada = null;
+    document.getElementById("painel").style.display = "none";
+    document.getElementById("btnVoltar").style.display = "none";
+    document.getElementById("painel").textContent = "";
+  });
 
    setInterval(async () => {
         const resposta = await fetch("/status");
@@ -214,12 +261,14 @@
         ultimoEstado = estado
 
         if (estado.temp >= 190) {
+          document.getElementById("painel").style.background = "red";
           redglow.visible = true
           redGlowAnim.play();
             oven.material.color.set("red")
             ovenstat = true
         }
         else {
+          document.getElementById("painel").style.background = "#0793d3";
           redglow.visible = false;
           redGlowAnim.pause(0);
             oven.material.color.set("blue")
