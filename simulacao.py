@@ -1,9 +1,10 @@
 import random, time
+import numpy as np
 
 def run_oven(temp, fault):
     temp += random.uniform(-2, 3)
     if fault == True:
-        temp += 10
+        temp += 3
     elif temp >= 190:
         print("High temperature! cooling down...!")
         temp -= 5
@@ -47,7 +48,9 @@ def pack_maker(biscuit, biscuit_pack):
 
     return(biscuit, biscuit_pack)
 
-state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180, "fault" : False}
+state = {"flour" : 100, "sugar" : 64, "dough" : 0, "biscuit" : 0, "biscuit_pack" : 0, "temp" : 180, "fault" : False, "future" : None,
+         "history" : [], "forecast" : []}
+
 
 def step():
     if state["biscuit_pack"] >= 100:
@@ -61,6 +64,29 @@ def step():
     state["flour"], state["sugar"] = stock_check(state["flour"], state["sugar"])
 
     state["temp"], state["fault"] = run_oven(state["temp"], state["fault"])
+
+    state["history"].append(round(state["temp"], 2))
+
+    if len(state["history"]) > 30 :
+        state["history"].pop(0)
+
+    if len(state["history"]) >= 10:
+        n = len(state["history"])
+        x = np.arange(n)
+        y = state["history"]
+        coef = np.polyfit(x, y, 1)
+        a = float(coef[0])
+        b = float(coef[1])
+        print(a, b)
+        futuros = np.arange(n, n + 5)
+        previsao = np.polyval(coef, futuros)
+        state["forecast"] = [round(float(v), 2) for v in previsao]
+        if a > 0:
+            state["future"] = -(190 - state["temp"] / a)
+        else: state["future"] = None
+
+    else:
+        state["forecast"] = []
 
     return state
 
